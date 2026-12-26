@@ -49,7 +49,7 @@ It now works with no internet. Changes sync when you are back online.
 
 Both are under **Settings** in the app, with steps next to them.
 
-- **Calendars:** you paste up to two published ICS links (Outlook, Google or iCloud). They are read-only.
+- **Calendars:** you paste up to six published ICS links (Outlook, Google or iCloud). They are read-only.
 - **Strava:** needs a paid Strava subscription. Without one, log workouts by hand or import GPX/TCX files.
 
 ## Good to know

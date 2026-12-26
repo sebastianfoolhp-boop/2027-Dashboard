@@ -1,5 +1,6 @@
 import { asUser, bearer, handle, HttpError } from "@/lib/server/user";
-import { checkIcsUrl, expandIcs, loadCalendars, MAX_CALENDARS } from "@/lib/server/ics";
+import { checkIcsUrl, expandIcs, loadCalendars } from "@/lib/server/ics";
+import { MAX_CALENDARS } from "@/lib/agenda";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export function POST(req: Request) {
     if (typeof body.url === "string" && body.url) {
       const url = checkIcsUrl(body.url).toString();
       if (urls.includes(url)) throw new HttpError(400, "That calendar is already connected.");
-      if (urls.length >= MAX_CALENDARS) throw new HttpError(400, "Two calendars are connected. Remove one first.");
+      if (urls.length >= MAX_CALENDARS) throw new HttpError(400, `${MAX_CALENDARS} calendars are connected. Remove one first.`);
       await read(url); // saved only once it has worked
       urls = [...urls, url]; changed = true;
     } else if (Number.isInteger(body.remove) && body.remove >= 0 && body.remove < urls.length) {

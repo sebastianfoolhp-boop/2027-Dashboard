@@ -50,8 +50,6 @@ export function checkIcsUrl(raw: string): URL {
   return url;
 }
 
-export const MAX_CALENDARS = 2;
-
 /** Reads every calendar. One that fails is reported and does not stop the others. */
 export async function loadCalendars(urls: string[], read: (url: string) => Promise<CalEvent[]>) {
   const results = await Promise.allSettled(urls.map(read));

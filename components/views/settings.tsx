@@ -6,6 +6,7 @@ import { Collection, Form } from "../editor";
 import { rpc } from "@/lib/client";
 import { api } from "@/lib/client";
 import { exportAll, importAll } from "@/lib/backup";
+import { MAX_CALENDARS } from "@/lib/agenda";
 import { connections, refreshOutlook, setConnection, syncStrava } from "@/lib/connections";
 import { sortDates } from "@/lib/agenda";
 import { LOCKED, SETTINGS_ID, templateRecords } from "@/lib/template";
@@ -22,7 +23,7 @@ function Outlook() {
     catch (e) { setMsg((e as Error).message); }
   };
   return (
-    <Card title="Calendars" note={count ? `${count} of 2 connected` : "Optional"}>
+    <Card title="Calendars" note={count ? `${count} connected` : "Optional"}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="flex min-h-12 items-center justify-between gap-2 border-b border-line">
           <span>Calendar {i + 1}</span>
@@ -34,7 +35,7 @@ function Outlook() {
         <Button onClick={() => run(undefined, "Updated.")}>Sync now</Button>
       </div>}
       {store.meta.outlook?.error && <p className="text-[#e58b7b]">{store.meta.outlook.error}</p>}
-      {count < 2 && <>
+      {count < MAX_CALENDARS && <>
         {!count && <>
           <ol className="muted mb-2 list-decimal pl-5 text-sm">
             <li>On a computer, open outlook.office.com (school or work) or outlook.live.com (personal).</li><li>Settings (gear) → Calendar → Shared calendars.</li>
@@ -43,7 +44,7 @@ function Outlook() {
           <p className="muted mb-2 text-xs">Google and iCloud calendar links work too. No “Publish a calendar” option means your school or employer has turned it off.</p>
         </>}
         <form className="flex gap-2 py-2" onSubmit={(e) => { e.preventDefault(); if (url.trim()) run({ url: url.trim() }, "Connected."); }}>
-          <input className="input min-w-0 flex-1" type="password" autoComplete="off" aria-label="ICS link" placeholder={count ? "Paste a second link" : "Paste ICS link"} value={url} onChange={(e) => setUrl(e.target.value)} />
+          <input className="input min-w-0 flex-1" type="password" autoComplete="off" aria-label="ICS link" placeholder={count ? "Paste another link" : "Paste ICS link"} value={url} onChange={(e) => setUrl(e.target.value)} />
           <button className="btn btn-gold" type="submit">{count ? "Add" : "Connect"}</button>
         </form>
       </>}

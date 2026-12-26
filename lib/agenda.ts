@@ -1,6 +1,7 @@
 import { addDays, dayOf, type Day } from "./dates";
 import type { Store } from "./store";
 
+export const MAX_CALENDARS = 6;
 export type CalEvent = { cal?: number; uid: string; title: string; start: string; end: string; allDay: boolean; location?: string };
 export type AgendaItem = { id: string; title: string; time: string; sort: number; from: "Outlook" | "Added" | "Date" | "Trip" };
 
