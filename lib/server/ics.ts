@@ -41,10 +41,26 @@ export function expandIcs(text: string, from: Date, to: Date): CalEvent[] {
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-const HOSTS = /(^|\.)(outlook\.office365\.com|outlook\.office\.com|outlook\.live\.com)$/i;
+// Only these calendar services are ever fetched, so a pasted link cannot point the server anywhere else.
+const HOSTS = /^(outlook\.office365\.com|outlook\.office\.com|outlook\.live\.com|calendar\.google\.com|p\d+-(cal|caldav)\.icloud\.com)$/i;
 export function checkIcsUrl(raw: string): URL {
   let url: URL;
   try { url = new URL(raw.trim().replace(/^webcals?:/i, "https:")); } catch { throw new Error("That is not a link."); }
-  if (url.protocol !== "https:" || !HOSTS.test(url.hostname) || url.port || url.username) throw new Error("Paste the ICS link from Outlook (it starts with https://outlook.office365.com or outlook.live.com).");
+  if (url.protocol !== "https:" || !HOSTS.test(url.hostname) || url.port || url.username) throw new Error("Paste the ICS link from Outlook, Google Calendar or iCloud.");
   return url;
+}
+
+export const MAX_CALENDARS = 2;
+
+/** Reads every calendar. One that fails is reported and does not stop the others. */
+export async function loadCalendars(urls: string[], read: (url: string) => Promise<CalEvent[]>) {
+  const results = await Promise.allSettled(urls.map(read));
+  const events: CalEvent[] = [], failed: number[] = [], seen = new Set<string>();
+  let error: string | undefined;
+  results.forEach((r, cal) => {
+    if (r.status === "rejected") { failed.push(cal); error ??= `Calendar ${cal + 1}: ${(r.reason as Error).message}`; return; }
+    // a meeting that sits on both calendars shows once
+    for (const e of r.value) if (!seen.has(e.uid + e.start)) { seen.add(e.uid + e.start); events.push({ ...e, cal }); }
+  });
+  return { events: events.sort((a, b) => a.start.localeCompare(b.start)), failed, error };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkIcsUrl, expandIcs } from "../lib/server/ics";
+import { checkIcsUrl, loadCalendars, expandIcs } from "../lib/server/ics";
 import { open, seal } from "../lib/server/crypto";
 
 const zone = "TZID=Eastern Standard Time";
@@ -31,9 +31,10 @@ describe("Outlook calendar", () => {
     expect(out.find((e) => e.uid === "day")).toMatchObject({ allDay: true, start: "2027-03-13", end: "2027-03-20" });
     expect(out.find((e) => e.uid === "gone")).toBeUndefined();
   });
-  it("only accepts Outlook links", () => {
+  it("only accepts calendar service links", () => {
     expect(checkIcsUrl("webcal://outlook.office365.com/owa/calendar/a/calendar.ics").protocol).toBe("https:");
-    for (const bad of ["http://outlook.live.com/x.ics", "https://127.0.0.1/x", "https://outlook.office365.com.evil.test/x", "https://example.com/x.ics", "nope"])
+    for (const good of ["https://calendar.google.com/calendar/ical/a/private-b/basic.ics", "webcal://p12-caldav.icloud.com/published/2/abc"]) expect(checkIcsUrl(good).protocol).toBe("https:");
+    for (const bad of ["http://outlook.live.com/x.ics", "https://127.0.0.1/x", "https://outlook.office365.com.evil.test/x", "https://example.com/x.ics", "https://calendar.google.com.evil.test/x", "https://evil.icloud.com/x", "nope"])
       expect(() => checkIcsUrl(bad)).toThrow();
   });
   it("encrypts stored links", () => {
@@ -43,5 +44,21 @@ describe("Outlook calendar", () => {
     expect(open(sealed)).toBe("https://secret");
     process.env.APP_SECRET = "y".repeat(40);
     expect(() => open(sealed)).toThrow();
+  });
+});
+
+describe("two calendars", () => {
+  const ev = (uid: string, start: string) => ({ uid, title: uid, start, end: start, allDay: false });
+  it("merges them in order and shows a shared meeting once", async () => {
+    const feeds: Record<string, any[]> = { school: [ev("class", "2027-01-05"), ev("shared", "2027-01-06")], personal: [ev("shared", "2027-01-06"), ev("dinner", "2027-01-04")] };
+    const r = await loadCalendars(["school", "personal"], async (u) => feeds[u]);
+    expect(r.events.map((e) => [e.uid, e.cal])).toEqual([["dinner", 1], ["class", 0], ["shared", 0]]);
+    expect(r.failed).toEqual([]);
+  });
+  it("keeps one when the other fails", async () => {
+    const r = await loadCalendars(["ok", "broken"], async (u) => { if (u === "broken") throw new Error("Gone."); return [ev("a", "2027-01-04")]; });
+    expect(r.events).toHaveLength(1);
+    expect(r.failed).toEqual([1]);
+    expect(r.error).toBe("Calendar 2: Gone.");
   });
 });

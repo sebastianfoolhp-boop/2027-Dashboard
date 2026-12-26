@@ -182,6 +182,32 @@ check(await mac.getByRole("navigation", { name: "Sections" }).locator("a").count
 check(await mac.getByRole("navigation", { name: "Sections" }).getByText("Undo").count() === 0, "no Undo in the side panel");
 await goTo(mac, "settings/sections");
 
+/* ---------- two calendars ---------- */
+let linked = 0;
+await mac.route("**/api/calendar", (route) => {
+  const body = route.request().postDataJSON() ?? {};
+  if (body.url) linked++;
+  if (body.remove !== undefined) linked--;
+  const events = ["School lecture", "Personal dinner"].slice(0, linked).map((title, cal) => ({ uid: title, title, cal, allDay: true, start: "2027-01-04", end: "2027-01-05" }));
+  return route.fulfill({ json: { connected: linked > 0, count: linked, events, failed: [], at: Date.parse("2027-01-04T21:30:00-06:00") } });
+});
+await goTo(mac, "settings");
+for (const [link, button] of [["https://outlook.office365.com/a.ics", "Connect"], ["https://outlook.live.com/b.ics", "Add"]]) {
+  await mac.getByLabel("ICS link").fill(link);
+  await mac.getByRole("button", { name: button, exact: true }).click();
+  await mac.getByText("Connected.").waitFor();
+}
+await mac.getByText("2 of 2 connected").waitFor();
+check(await mac.getByLabel("ICS link").count() === 0, "two calendar links can be connected, and no third");
+await goTo(mac, "home");
+check(await mac.getByText("School lecture").count() === 1 && await mac.getByText("Personal dinner").count() === 1, "events from both calendars show on Home");
+await goTo(mac, "settings");
+await mac.getByRole("button", { name: "Remove", exact: true }).nth(1).click();
+await mac.getByText("1 of 2 connected").waitFor();
+await goTo(mac, "home");
+check(await mac.getByText("Personal dinner").count() === 0 && await mac.getByText("School lecture").count() === 1, "removing one calendar keeps the other");
+await goTo(mac, "settings");
+
 /* ---------- export and import ---------- */
 await goTo(mac, "settings");
 const [download] = await Promise.all([mac.waitForEvent("download"), mac.getByRole("button", { name: "Export everything" }).click()]);

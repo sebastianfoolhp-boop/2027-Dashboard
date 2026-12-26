@@ -1,7 +1,7 @@
 import { addDays, dayOf, type Day } from "./dates";
 import type { Store } from "./store";
 
-export type CalEvent = { uid: string; title: string; start: string; end: string; allDay: boolean; location?: string };
+export type CalEvent = { cal?: number; uid: string; title: string; start: string; end: string; allDay: boolean; location?: string };
 export type AgendaItem = { id: string; title: string; time: string; sort: number; from: "Outlook" | "Added" | "Date" | "Trip" };
 
 /** By date, until you move one; then your order wins. */

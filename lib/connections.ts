@@ -2,17 +2,22 @@
 import { api } from "./client";
 import { isDuplicate, type Workout } from "./workouts";
 import type { Store } from "./store";
+import type { CalEvent } from "./agenda";
 
 export const connections = (s: Store) => s.get("connections") ?? ({} as Record<string, any>);
 export const setConnection = (s: Store, patch: Record<string, any>) => s.put("connections", patch, "connections");
 
-export async function refreshOutlook(store: Store, url?: string) {
+/** With no change it refreshes; otherwise it adds a calendar link or removes one. */
+export async function refreshOutlook(store: Store, change?: { url: string } | { remove: number }) {
   try {
-    const r = await api("/api/calendar", url === undefined ? {} : { url });
-    await store.setMeta("outlook", r.connected ? { events: r.events, at: r.at } : null);
-    if (url !== undefined) setConnection(store, { outlook: r.connected });
+    const r = await api("/api/calendar", change ?? {});
+    // a calendar that failed to load this time keeps the events it had
+    const kept = change ? [] : (store.meta.outlook?.events ?? []).filter((e: CalEvent) => r.failed?.includes(e.cal ?? 0));
+    await store.setMeta("outlook", r.connected ? { events: [...r.events, ...kept], at: r.at, error: r.error } : null);
+    const known = connections(store);
+    if (change || known.outlookCount !== r.count) setConnection(store, { outlook: r.connected, outlookCount: r.count });
   } catch (e) {
-    if (url !== undefined) throw e;
+    if (change) throw e;
     await store.setMeta("outlook", { ...store.meta.outlook, error: (e as Error).message });
   }
   store.touch();

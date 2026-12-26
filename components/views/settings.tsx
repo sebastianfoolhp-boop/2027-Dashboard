@@ -13,28 +13,38 @@ import { LOCKED, SETTINGS_ID, templateRecords } from "@/lib/template";
 function Outlook() {
   const store = useStore();
   const [url, setUrl] = useState(""), [msg, setMsg] = useState("");
-  const on = connections(store).outlook;
+  const { outlook: on, outlookCount } = connections(store);
+  const count: number = on ? outlookCount ?? 1 : 0;
   const at = store.meta.outlook?.at;
-  const save = async (value: string) => {
+  const run = async (change: Parameters<typeof refreshOutlook>[1], done: string) => {
     setMsg("Working…");
-    try { await refreshOutlook(store, value); setUrl(""); setMsg(value ? "Connected." : "Disconnected."); }
+    try { await refreshOutlook(store, change); setUrl(""); setMsg(store.meta.outlook?.error ? "" : done); }
     catch (e) { setMsg((e as Error).message); }
   };
   return (
-    <Card title="Outlook calendar" note={on ? "Connected" : "Optional"}>
-      {on ? <>
-        <p>Last sync: {at ? new Date(at).toLocaleString() : "not on this device yet"}</p>
-        {store.meta.outlook?.error && <p className="text-[#e58b7b]">{store.meta.outlook.error}</p>}
-        <div className="mt-2 flex gap-2"><Button onClick={async () => { setMsg("Working…"); await refreshOutlook(store); setMsg(store.meta.outlook?.error ?? "Updated."); }}>Sync now</Button><Button tone="danger" onClick={() => save("")}>Disconnect</Button></div>
-      </> : <>
-        <ol className="muted mb-2 list-decimal pl-5 text-sm">
-          <li>On a computer, open outlook.office.com (or outlook.live.com).</li><li>Settings (gear) → Calendar → Shared calendars.</li>
-          <li>Under Publish a calendar, pick your calendar and “Can view all details”, then Publish.</li><li>Copy the ICS link and paste it here.</li>
-        </ol>
-        <p className="muted mb-2 text-xs">No “Publish a calendar” option means your school or employer has turned it off.</p>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (url.trim()) save(url.trim()); }}>
-          <input className="input min-w-0 flex-1" type="password" autoComplete="off" aria-label="ICS link" placeholder="Paste ICS link" value={url} onChange={(e) => setUrl(e.target.value)} />
-          <button className="btn btn-gold" type="submit">Connect</button>
+    <Card title="Calendars" note={count ? `${count} of 2 connected` : "Optional"}>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex min-h-12 items-center justify-between gap-2 border-b border-line">
+          <span>Calendar {i + 1}</span>
+          <Button tone="quiet" onClick={() => run({ remove: i }, "Removed.")}>Remove</Button>
+        </div>
+      ))}
+      {count > 0 && <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <p className="muted text-sm">Last sync: {at ? new Date(at).toLocaleString() : "not on this device yet"}</p>
+        <Button onClick={() => run(undefined, "Updated.")}>Sync now</Button>
+      </div>}
+      {store.meta.outlook?.error && <p className="text-[#e58b7b]">{store.meta.outlook.error}</p>}
+      {count < 2 && <>
+        {!count && <>
+          <ol className="muted mb-2 list-decimal pl-5 text-sm">
+            <li>On a computer, open outlook.office.com (school or work) or outlook.live.com (personal).</li><li>Settings (gear) → Calendar → Shared calendars.</li>
+            <li>Under Publish a calendar, pick your calendar and “Can view all details”, then Publish.</li><li>Copy the ICS link and paste it here.</li>
+          </ol>
+          <p className="muted mb-2 text-xs">Google and iCloud calendar links work too. No “Publish a calendar” option means your school or employer has turned it off.</p>
+        </>}
+        <form className="flex gap-2 py-2" onSubmit={(e) => { e.preventDefault(); if (url.trim()) run({ url: url.trim() }, "Connected."); }}>
+          <input className="input min-w-0 flex-1" type="password" autoComplete="off" aria-label="ICS link" placeholder={count ? "Paste a second link" : "Paste ICS link"} value={url} onChange={(e) => setUrl(e.target.value)} />
+          <button className="btn btn-gold" type="submit">{count ? "Add" : "Connect"}</button>
         </form>
       </>}
       {msg && <p role="status" className="mt-2 text-sm">{msg}</p>}
