@@ -1,4 +1,4 @@
-# 2027
+# 2027 Dashboard
 
 Be productive, not busy. A personal life dashboard for iPhone and Mac: daily top 3, habits, goals, weekly review and more, in under 15 minutes a day. Works offline, syncs between devices, and every part of it can be renamed, reordered or removed inside the app.
 
