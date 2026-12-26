@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { go, useApp, useRoute, useStore, useToday } from "./app";
-import { Button, Page } from "./ui";
+import { Page } from "./ui";
 import { HomeView, partOfDay } from "./views/home";
 import { CalendarView, PlanView } from "./views/calendar";
 import { TasksView } from "./views/tasks";
@@ -40,6 +40,9 @@ export function Shell() {
   const { sync } = useApp();
   const route = useRoute();
   const settings = store.get(SETTINGS_ID);
+  // remembered on this device
+  const [menu, setMenu] = useState(() => localStorage.getItem("2027.menu") !== "off");
+  const toggleMenu = (on: boolean) => { localStorage.setItem("2027.menu", on ? "on" : "off"); setMenu(on); };
   const sections = store.all("section").filter((s) => !s.hidden);
   const setupDone = settings?.setupDone;
 
@@ -77,7 +80,6 @@ export function Shell() {
           <a className="card tile" href="#/plan">Plan</a>
           <a className="card tile" href="#/checkin">Check-in</a>
         </div>
-        <Button disabled={!store.undoLabel} onClick={() => store.undo()}>{store.undoLabel ? `Undo: ${store.undoLabel}` : "Nothing to undo"}</Button>
       </Page>
     ),
   };
@@ -86,22 +88,22 @@ export function Shell() {
   const status = sync.state === "offline" ? "Offline. Saved here." : sync.state === "error" ? "Sync problem. See Settings." : sync.state === "syncing" ? "Syncing…" : "Saved";
   return (
     <>
-      <nav className="sidebar" aria-label="Sections">
-        <p className="px-3 font-serif text-3xl">2027</p>
-        <a href="#/plan" aria-current={current("plan")}>Plan</a>
-        {sections.map((s) => <a key={s.id} href={`#/${s.key}`} aria-current={current(s.key)}>{s.name}</a>)}
-        <a href="#/checkin" aria-current={current("checkin")}>Check-in</a>
-        <button type="button" disabled={!store.undoLabel} onClick={() => store.undo()}>Undo</button>
-        <p className="muted px-3 text-xs">{status}</p>
-      </nav>
-      <main className="main">
+      {menu ? (
+        <nav className="sidebar" aria-label="Sections">
+          <p className="px-3 pb-2 text-2xl font-bold">2027</p>
+          {[...tabs, ...sections.filter((s) => s.key === "settings").map((s) => [s.key, s.name])].map(([k, name]) => <a key={k} href={`#/${k}`} aria-current={current(k)}>{name}</a>)}
+          <button type="button" className="mt-auto" onClick={() => toggleMenu(false)}>Hide menu</button>
+          <p className="muted px-3 text-xs">{status}</p>
+        </nav>
+      ) : <button type="button" className="show-menu" onClick={() => toggleMenu(true)}>Show menu</button>}
+      <main className={`main ${menu ? "" : "wide"}`}>
         {sync.state === "offline" || sync.state === "error" ? <p className="muted mb-2 text-center text-xs md:hidden" role="status">{status}</p> : null}
         <div key={route.name + route.arg}>{view()}</div>
       </main>
       <nav className="tabbar" aria-label="Main">
         {tabs.map(([k, name]) => (
           <a key={k} href={`#/${k}`} aria-current={current(k)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d={ICONS[k]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg viewBox="0 0 24 24" width="25" height="25" aria-hidden><path d={ICONS[k]} fill={route.name === k && (k === "home" || k === "all") ? "currentColor" : "none"} stroke="currentColor" strokeWidth={route.name === k ? 2.3 : 1.7} strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>{name}</span>
           </a>
         ))}

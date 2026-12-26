@@ -6,7 +6,7 @@ import { configured, supabase, transport } from "@/lib/client";
 import { Store } from "@/lib/store";
 import { deleteDb, idbDisk } from "@/lib/idb";
 import { syncOnce } from "@/lib/sync";
-import { templateRecords } from "@/lib/template";
+import { SETTINGS_ID, templateRecords } from "@/lib/template";
 import { connections, refreshOutlook, syncStrava } from "@/lib/connections";
 import { seenNow, skippedDays, type Seen } from "@/lib/dates";
 
@@ -66,6 +66,13 @@ function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       // first launch on a new device: fetch what exists before adding the starting layout
       if (!s.rows.size && navigator.onLine) await Promise.race([syncNow(), new Promise((r) => setTimeout(r, 6000))]);
       s.seed(templateRecords());
+      if (s.get("card-top3")?.name === "Top 3 today") s.put("card", { name: "Today" }, "card-top3");
+      const fresh = new Map(templateRecords().map((r) => [r.id, r.data]));
+      const recolor = (type: string, id: string, field: string, old: string) => { if (s.get(id)?.[field] === old) s.put(type, { [field]: fresh.get(id)![field] }, id); };
+      recolor("settings", SETTINGS_ID, "accent", "#c9a75c");
+      recolor("settings", SETTINGS_ID, "background", "#1f1020");
+      recolor("settings", SETTINGS_ID, "text", "#f4ead8");
+      for (const [key, old] of [["learn", "#c9a75c"], ["earn", "#8fae8b"], ["return", "#c98a8a"], ["health", "#8aa6c9"], ["family", "#b79ad1"]]) recolor("area", `area-${key}`, "color", old);
       s.forgetHistory();
       if (alive) setStore(s);
       syncNow().then(extras);

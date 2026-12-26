@@ -1,30 +1,43 @@
 "use client";
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export const Card = ({ title, action, children, lit, note, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; lit?: boolean; note?: string; className?: string }) => (
-  <section className={`card ${lit ? "lit" : ""} ${className}`}>
+  <section>
     {(title || action) && (
-      <header className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-xl">{title}{note && <span className="ml-2 align-middle font-sans text-xs uppercase tracking-widest text-gold">{note}</span>}</h2>
+      <header className="group-head">
+        <h2>{title}{note && <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wide text-gold">{note}</span>}</h2>
         {action}
       </header>
     )}
-    {children}
+    <div className={`card ${lit ? "lit" : ""} ${className}`}>{children}</div>
   </section>
 );
 
 type Btn = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "gold" | "plain" | "quiet" | "danger" };
 export const Button = ({ tone = "plain", className = "", ...p }: Btn) => <button type="button" {...p} className={`btn btn-${tone} ${className}`} />;
 
-export const Page = ({ title, sub, action, children }: { title: string; sub?: string; action?: ReactNode; children: ReactNode }) => (
-  <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-    <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
-      <div><h1 className="text-4xl">{title}</h1>{sub && <p className="muted mt-1">{sub}</p>}</div>
-      {action}
+/** Large title that shrinks into a top bar as you scroll, as on iPhone. */
+export function Page({ title, sub, action, back, children }: { title: string; sub?: string; action?: ReactNode; back?: [string, string]; children: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [small, setSmall] = useState(false);
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setSmall(!e.isIntersecting && e.boundingClientRect.top < 0));
+    if (heading.current) seen.observe(heading.current);
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      {small && createPortal(<div className="navbar" aria-hidden>{title}</div>, document.body)}
+      {back && <a className="back" href={`#/${back[0]}`}><svg viewBox="0 0 12 20" width="11" height="18" aria-hidden><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{back[1]}</a>}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><h1 ref={heading} className="large-title">{title}</h1>{sub && <p className="muted mt-1">{sub}</p>}</div>
+        {action}
+      </div>
+      {children}
     </div>
-    {children}
-  </div>
-);
+  );
+}
 export const Empty = ({ children }: { children: ReactNode }) => <p className="muted py-2">{children}</p>;
 
 export function Check({ done, onClick, label, sub, side }: { done: boolean; onClick: () => void; label: string; sub?: string; side?: ReactNode }) {
@@ -60,9 +73,9 @@ export const Bar = ({ pct, color = "var(--accent)" }: { pct: number; color?: str
 );
 
 export const Tabs = <T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) => (
-  <div className="flex flex-wrap gap-1 rounded-2xl bg-line p-1" role="tablist">
+  <div className="segmented" role="tablist">
     {options.map(([v, label]) => (
-      <button key={v} type="button" role="tab" aria-selected={v === value} onClick={() => onChange(v)} className={`min-h-11 flex-1 rounded-xl px-3 ${v === value ? "bg-gold font-semibold text-ink" : ""}`}>{label}</button>
+      <button key={v} type="button" role="tab" aria-selected={v === value} onClick={() => onChange(v)}>{label}</button>
     ))}
   </div>
 );

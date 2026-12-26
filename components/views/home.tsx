@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useStore, useToday } from "../app";
 import { Card, Empty, Ring } from "../ui";
-import { TopThree } from "./tasks";
+import { QuickAdd, TaskRow, TopThree } from "./tasks";
+import { topTasks } from "@/lib/plan";
 import { HabitChecks } from "./habits";
 import { AgendaList } from "./calendar";
 import { GoalSummary } from "./goals";
@@ -23,11 +24,10 @@ function Collage() {
     <section className="card !p-0 overflow-hidden">
       {photos.length ? (
         <div className={`collage n${photos.length}`}>{photos.map((p) => <img key={p.id} src={p.photo} alt={p.caption ?? ""} />)}</div>
-      ) : <a href="#/vision" className="muted block px-5 pt-5 text-sm underline">Add photos to your vision board</a>}
+      ) : <div className="aurora"><a href="#/vision" className="btn glass-pill">Add your photos</a></div>}
       <div className="px-5 py-4">
         <p className="muted text-xs uppercase tracking-widest">{fmtDay(day, { weekday: "long", month: "long", day: "numeric" })}</p>
         <h1 className="text-3xl">Good {part === "morning" ? "morning" : part === "midday" ? "afternoon" : "evening"}{name ? `, ${name}` : ""}</h1>
-        <p className="muted">Be productive, not busy.</p>
       </div>
     </section>
   );
@@ -67,20 +67,37 @@ function Rings() {
   );
 }
 
+/** Priorities first, then everything else due, with a box to add more. */
+function Today({ title, part }: { title: string; part: Part }) {
+  const store = useStore(), day = useToday();
+  const [change, setChange] = useState(false);
+  const rest = store.all("task").filter((t) => !t.top && (t.date === day || (!t.done && t.date && t.date < day)));
+  const picking = change || part === "morning" || !topTasks(store, day).length;
+  return (
+    <Card title={title} lit={part !== "evening"} note={part === "morning" ? "Plan your day" : part === "midday" ? "Focus" : undefined}
+      action={part !== "morning" ? <button type="button" className="btn btn-quiet" onClick={() => setChange(!change)}>{change ? "Done" : "Change"}</button> : undefined}>
+      <TopThree day={day} edit={picking} />
+      <h3 className="muted mt-4 text-sm">Also today</h3>
+      {rest.map((t) => <TaskRow key={t.id} t={t} showDate={t.date < day} />)}
+      <QuickAdd date={day} />
+    </Card>
+  );
+}
+
 function GoalsCard() {
   const store = useStore(), day = useToday();
   const goals = visibleGoals(store).sort((a, b) => Number(!!b.top) - Number(!!a.top));
   const dates = sortDates(store.all("date")).filter((d) => !d.hidden && (!d.date || (d.end || d.date) >= day));
   return (
     <Card title="Goals and countdowns" action={<a className="btn btn-quiet" href="#/goals">All goals</a>}>
-      {goals.slice(0, 3).map((g) => <GoalSummary key={g.id} g={g} />)}
+      {goals.filter((g) => g.top).concat(goals.filter((g) => !g.top)).slice(0, 3).map((g) => <GoalSummary key={g.id} g={g} />)}
       {!goals.length && <Empty>No goals yet.</Empty>}
       <ul className="mt-2">
-        {dates.slice(0, 6).map((d) => (
+        {dates.filter((d) => d.date).slice(0, 3).map((d) => (
           <li key={d.id} className="flex items-center justify-between gap-3 border-t border-line py-2">
             <span className="min-w-0"><span className="block">{d.title}</span>{d.note && <span className="muted text-sm">{d.note}</span>}</span>
             {d.date ? <span className="shrink-0 text-right"><b className="font-serif text-2xl text-gold">{d.date <= day ? "Now" : diffDays(day, d.date)}</b>{d.date > day && <span className="muted text-sm"> days</span>}</span>
-              : <a className="btn btn-quiet shrink-0" href="#/settings/dates">Date needed</a>}
+              : null}
           </li>
         ))}
       </ul>
@@ -104,7 +121,7 @@ export function HomeView() {
         switch (c.key) {
           case "collage": return <Collage key={c.id} />;
           case "rings": return <Rings key={c.id} />;
-          case "top3": return <Card key={c.id} title={c.name} lit={part !== "evening"} note={part === "morning" ? "Plan your day" : part === "midday" ? "Focus" : undefined}><TopThree day={day} edit={part === "morning"} />{part !== "morning" && <a className="btn btn-quiet mt-2" href="#/plan">Change</a>}</Card>;
+          case "top3": return <Today key={c.id} title={c.name} part={part} />;
           case "habits": return <Card key={c.id} title={c.name} lit={part === "evening" && !checkedIn} action={<a className="btn btn-quiet" href="#/checkin">Check-in</a>}><HabitChecks day={day} /></Card>;
           case "calendar": return <Card key={c.id} title={c.name} lit={part === "morning"} action={<a className="btn btn-quiet" href="#/calendar">Open</a>}><AgendaList day={day} /></Card>;
           case "goals": return <GoalsCard key={c.id} />;

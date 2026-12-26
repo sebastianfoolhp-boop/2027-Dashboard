@@ -2,8 +2,8 @@
 type Seed = { id: string; type: string; data: Record<string, any> };
 
 export const AREAS = [
-  ["learn", "Learn", "#c9a75c"], ["earn", "Earn", "#8fae8b"], ["return", "Return", "#c98a8a"],
-  ["health", "Health", "#8aa6c9"], ["family", "Family", "#b79ad1"],
+  ["learn", "Learn", "#409cff"], ["earn", "Earn", "#32d74b"], ["return", "Return", "#ff6482"],
+  ["health", "Health", "#63e6e2"], ["family", "Family", "#bf7dff"],
 ] as const;
 
 export const SECTIONS = [
@@ -15,7 +15,7 @@ export const SECTIONS = [
 export const LOCKED = ["home", "settings"];
 
 export const CARDS = [
-  ["collage", "Vision"], ["rings", "Areas"], ["top3", "Top 3 today"], ["habits", "Today's habits"],
+  ["collage", "Vision"], ["rings", "Areas"], ["top3", "Today"], ["habits", "Today's habits"],
   ["calendar", "Today's calendar"], ["goals", "Goals and countdowns"],
 ] as const;
 
@@ -37,6 +37,6 @@ export function templateRecords(): Seed[] {
     names.forEach((name, i) => out.push({ id: `cat-${scope}-${i}`, type: "category", data: { name, scope, order: i } }));
   WEEKLY.forEach((text, i) => out.push({ id: `q-w-${i}`, type: "question", data: { text, review: "weekly", order: i } }));
   MONTHLY.forEach((text, i) => out.push({ id: `q-m-${i}`, type: "question", data: { text, review: "monthly", order: i } }));
-  out.push({ id: SETTINGS_ID, type: "settings", data: { name: "", accent: "#c9a75c", background: "#1f1020", text: "#f4ead8", screenLimit: null, sleepTarget: null, setupDone: false } });
+  out.push({ id: SETTINGS_ID, type: "settings", data: { name: "", accent: "#409cff", background: "#0a0a12", text: "#f5f5fa", screenLimit: null, sleepTarget: null, setupDone: false } });
   return out;
 }

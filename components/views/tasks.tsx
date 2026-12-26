@@ -21,12 +21,8 @@ export function TaskRow({ t, showDate }: { t: Item; showDate?: boolean }) {
   const [open, setOpen] = useState(false);
   const goal = t.goalId && store.get(t.goalId);
   const sub = [showDate && t.date && fmtDay(t.date, { weekday: "short", month: "short", day: "numeric" }), t.top && "Top 3", t.business && "Business", goal?.title].filter(Boolean).join(" · ");
-  if (open) return (
-    <div className="py-1">
-      <Form fields={taskFields(store)} initial={t} onCancel={() => setOpen(false)} onSave={(v) => { saveTask(store, t, v); setOpen(false); }} />
-      <Button tone="danger" onClick={() => store.remove(t.id)}>Delete</Button>
-    </div>
-  );
+  if (open) return <Form title="Edit task" fields={taskFields(store)} initial={t} onCancel={() => setOpen(false)} onSave={(v) => { saveTask(store, t, v); setOpen(false); }}
+    extra={<Button tone="danger" onClick={() => store.remove(t.id)}>Delete task</Button>} />;
   return <Check done={!!t.done} label={t.title} sub={sub} onClick={() => toggleTask(store, t, day)} side={<Button tone="quiet" onClick={() => setOpen(true)}>Edit</Button>} />;
 }
 

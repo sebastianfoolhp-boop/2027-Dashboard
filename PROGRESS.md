@@ -37,3 +37,11 @@ Stage 12, needs the owner:
 2. Owner follows SETUP.md steps 1-7 (Supabase). schema.sql can be pasted as is.
 3. Owner deploys on Vercel (SETUP.md 8-12), creates the account, imports private/my-2027.json.
 4. Verify on the live link: sign in, offline day, sync.
+
+## Live (26 Dec 2026)
+https://2027-dashboard-five.vercel.app — repo renamed to sebastianfoolhp-boop/2027-Dashboard; pushing main deploys on Vercel.
+Signed-out checks passed. Still to verify on the live app: owner sign-up and import, offline day and sync on iPhone.
+Pending: point the deploy button links in README.md and SETUP.md at the new repo name.
+
+## iOS restyle (26 Dec)
+Built and tested locally (30 unit tests, 76 browser checks): iOS look, Today card on Home, short collapsible sidebar, Undo only as pop-up, sw.js skips inline data: images. Then blue glass colors and new photo header. Approved for publishing by the user.

@@ -42,7 +42,7 @@ export function ReviewView() {
                   })}>{d}</button>
               ))}
             </div>
-            {editing === g.id && <Form fields={goalFields(store)} initial={g} onCancel={() => setEditing(null)} onSave={(v) => { store.put("goal", v, g.id, "Change goal"); setEditing(null); }} />}
+            {editing === g.id && <Form title="Change goal" fields={goalFields(store)} initial={g} onCancel={() => setEditing(null)} onSave={(v) => { store.put("goal", v, g.id, "Change goal"); setEditing(null); }} />}
           </div>
         ))}
       </Card>

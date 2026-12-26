@@ -1,5 +1,6 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useStore } from "./app";
 import { Button, Empty } from "./ui";
 import type { Item } from "@/lib/store";
@@ -62,25 +63,50 @@ export function FieldInput({ field: f, value, onChange }: { field: Field; value:
     value={value ?? ""} required={f.required} onChange={(e) => onChange(f.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value)} />;
 }
 
-export function Form({ fields, initial, onSave, onCancel, saveLabel = "Save" }: { fields: Field[]; initial: Record<string, any>; onSave: (v: Record<string, any>) => void; onCancel?: () => void; saveLabel?: string }) {
+type FormProps = { fields: Field[]; initial: Record<string, any>; onSave: (v: Record<string, any>) => void; onCancel?: () => void; saveLabel?: string; title?: string; extra?: ReactNode };
+
+/** With a cancel action it slides up as an iOS sheet; without one it sits in the page. */
+export function Form({ fields, initial, onSave, onCancel, saveLabel = "Save", title = "Edit", extra }: FormProps) {
   const [v, setV] = useState<Record<string, any>>(initial);
+  const sheet = !!onCancel;
+  useEffect(() => {
+    if (!sheet) return;
+    const esc = (k: KeyboardEvent) => { if (k.key === "Escape") onCancel!(); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); };
+  }, [sheet, onCancel]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const out: Record<string, any> = {};
     for (const f of fields) out[f.key] = f.type === "freq" ? cleanFreq(v[f.key]) : v[f.key] ?? (f.type === "checkbox" ? false : null);
     onSave(out);
   };
-  return (
-    <form onSubmit={submit} className="my-2 flex flex-col gap-3 rounded-2xl border border-line p-3">
-      {fields.map((f) => (
-        <label key={f.key} className={f.type === "checkbox" ? "flex items-center gap-3" : "flex flex-col gap-1"}>
-          <span className="muted text-sm">{f.label}</span>
-          <FieldInput field={f} value={v[f.key]} onChange={(x) => setV((old) => ({ ...old, [f.key]: x }))} />
-          {f.hint && <span className="muted text-xs">{f.hint}</span>}
-        </label>
-      ))}
-      <div className="flex gap-2"><button type="submit" className="btn btn-gold">{saveLabel}</button>{onCancel && <Button onClick={onCancel}>Cancel</Button>}</div>
+  const inputs = fields.map((f) => (
+    <label key={f.key} className={f.type === "checkbox" ? "flex items-center justify-between gap-3" : "flex flex-col gap-1"}>
+      <span className="muted text-sm">{f.label}</span>
+      <FieldInput field={f} value={v[f.key]} onChange={(x) => setV((old) => ({ ...old, [f.key]: x }))} />
+      {f.hint && <span className="muted text-xs">{f.hint}</span>}
+    </label>
+  ));
+  if (!sheet) return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      {inputs}
+      <button type="submit" className="btn btn-gold">{saveLabel}</button>
     </form>
+  );
+  return createPortal(
+    <div className="scrim" onClick={(e) => { if (e.target === e.currentTarget) onCancel!(); }}>
+      <form onSubmit={submit} className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="sheet-bar">
+          <button type="button" className="btn btn-quiet justify-self-start" onClick={onCancel}>Cancel</button>
+          <strong className="truncate">{title}</strong>
+          <button type="submit" className="btn btn-quiet justify-self-end font-semibold">{saveLabel}</button>
+        </div>
+        <div className="flex flex-col gap-4 overflow-y-auto p-4">{inputs}{extra}</div>
+      </form>
+    </div>,
+    document.body,
   );
 }
 
@@ -106,15 +132,13 @@ export function Collection({ type, fields, items, defaults = {}, addLabel, empty
     <div>
       {!list.length && empty && <Empty>{empty}</Empty>}
       {list.map((it, i) => editing === it.id ? (
-        <div key={it.id} className="py-1">
-          <Form fields={fields} initial={it} onCancel={() => setEditing(null)} onSave={(v) => { store.put(type, v, it.id, "Edit"); setEditing(null); }} />
-          <div className="flex flex-wrap gap-1">
-            {reorder && i > 0 && <Button tone="quiet" onClick={() => move(store, list, i, -1)}>Move up</Button>}
-            {reorder && i < list.length - 1 && <Button tone="quiet" onClick={() => move(store, list, i, 1)}>Move down</Button>}
-            {hideable && !locked?.(it) && <Button tone="quiet" onClick={() => store.put(type, { hidden: !it.hidden }, it.id, it.hidden ? "Show" : "Hide")}>{it.hidden ? "Show" : "Hide"}</Button>}
-            {!locked?.(it) && <Button tone="danger" onClick={() => { store.remove(it.id); setEditing(null); }}>Delete</Button>}
-          </div>
-        </div>
+        <Form key={it.id} title="Edit" fields={fields} initial={it} onCancel={() => setEditing(null)} onSave={(v) => { store.put(type, v, it.id, "Edit"); setEditing(null); }}
+          extra={<div className="flex flex-wrap gap-2">
+            {reorder && i > 0 && <Button onClick={() => move(store, list, i, -1)}>Move up</Button>}
+            {reorder && i < list.length - 1 && <Button onClick={() => move(store, list, i, 1)}>Move down</Button>}
+            {hideable && !locked?.(it) && <Button onClick={() => store.put(type, { hidden: !it.hidden }, it.id, it.hidden ? "Show" : "Hide")}>{it.hidden ? "Show" : "Hide"}</Button>}
+            {!locked?.(it) && <Button tone="danger" className="w-full" onClick={() => { store.remove(it.id); setEditing(null); }}>Delete</Button>}
+          </div>} />
       ) : (
         <div key={it.id} className={`border-b border-line py-2 last:border-0 ${it.hidden ? "opacity-50" : ""}`}>
           <div className="flex items-center gap-2">
@@ -129,8 +153,9 @@ export function Collection({ type, fields, items, defaults = {}, addLabel, empty
         </div>
       ))}
       {editing === "new" ? (
-        <Form fields={fields} initial={defaults} onCancel={() => setEditing(null)} onSave={(v) => { store.put(type, { order: list.length, ...defaults, ...v }, undefined, "Add"); setEditing(null); }} />
-      ) : <Button className="mt-3" onClick={() => setEditing("new")}>{addLabel}</Button>}
+        <Form title={addLabel} fields={fields} initial={defaults} onCancel={() => setEditing(null)} onSave={(v) => { store.put(type, { order: list.length, ...defaults, ...v }, undefined, "Add"); setEditing(null); }} />
+      ) : null}
+      {editing !== "new" && <Button tone="quiet" className="add-row" onClick={() => setEditing("new")}>{addLabel}</Button>}
     </div>
   );
 }

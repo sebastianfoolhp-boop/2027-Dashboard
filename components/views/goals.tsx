@@ -48,9 +48,10 @@ function GoalDetail({ g }: { g: Item }) {
   const at = peers.findIndex((x) => x.id === g.id);
   const topCount = store.all("goal").filter((x) => x.top && !x.dropped).length;
   return (
-    <Page title={g.title} sub={store.get(g.areaId)?.name} action={<a className="btn" href="#/goals">All goals</a>}>
+    <Page title={g.title} sub={store.get(g.areaId)?.name} back={["goals", "Goals"]}>
       <Card title="Where it stands" action={<Button onClick={() => setEdit(!edit)}>Edit goal</Button>}>
-        {edit ? <Form fields={goalFields(store)} initial={g} onCancel={() => setEdit(false)} onSave={(v) => { store.put("goal", { ...v, startOn: g.startOn ?? day }, g.id, "Edit goal"); setEdit(false); }} /> : <GoalSummary g={g} />}
+        <GoalSummary g={g} />
+        {edit && <Form title="Edit goal" fields={goalFields(store)} initial={g} onCancel={() => setEdit(false)} onSave={(v) => { store.put("goal", { ...v, startOn: g.startOn ?? day }, g.id, "Edit goal"); setEdit(false); }} />}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button disabled={!g.top && topCount >= TOP_GOALS} onClick={() => store.put("goal", { top: !g.top }, g.id)}>{g.top ? "Remove from year top 3" : topCount >= TOP_GOALS ? "Year top 3 is full" : "Make year top 3"}</Button>
           {at > 0 && <Button onClick={() => move(store, peers, at, -1)}>Move up</Button>}
@@ -88,7 +89,7 @@ export function GoalsView({ id }: { id: string }) {
   const day = new Date();
   return (
     <Page title="Goals" action={<Button tone="gold" onClick={() => setAdding(true)}>Add goal</Button>}>
-      {adding && <Card><Form fields={goalFields(store)} initial={{ source: "manual" }} onCancel={() => setAdding(false)} onSave={(v) => { store.put("goal", { ...v, order: goals.length, startOn: day.toLocaleDateString("en-CA") }, undefined, "Add goal"); setAdding(false); }} /></Card>}
+      {adding && <Form title="New goal" fields={goalFields(store)} initial={{ source: "manual" }} onCancel={() => setAdding(false)} onSave={(v) => { store.put("goal", { ...v, order: goals.length, startOn: day.toLocaleDateString("en-CA") }, undefined, "Add goal"); setAdding(false); }} />}
       {!!top.length && <Card title="Top 3 for the year">{top.map((g) => <GoalSummary key={g.id} g={g} />)}</Card>}
       {store.all("area").map((a) => {
         const mine = goals.filter((g) => g.areaId === a.id);

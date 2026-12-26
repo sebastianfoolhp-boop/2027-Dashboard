@@ -134,7 +134,7 @@ export function SettingsView({ part, query }: { part: string; query: URLSearchPa
   const show = (name: string) => !part || part === name;
   const [colors, setColors] = useState(0);
   return (
-    <Page title="Settings" action={part ? <a className="btn" href="#/settings">All settings</a> : undefined}>
+    <Page title="Settings" back={part ? ["settings", "Settings"] : undefined}>
       {show("connections") && <><Outlook /><Strava result={query.get("strava")} /></>}
       {show("dates") && <Card title="Dates and countdowns">
         <Collection type="date" reorder hideable items={sortDates(store.all("date"))} addLabel="Add date"
@@ -151,7 +151,7 @@ export function SettingsView({ part, query }: { part: string; query: URLSearchPa
         <Button onClick={() => { const d = templateRecords().find((r) => r.id === SETTINGS_ID)!.data; store.put("settings", { background: d.background, text: d.text, accent: d.accent }, SETTINGS_ID, "Reset colours"); setColors(colors + 1); }}>Reset colours</Button>
       </Card>}
       {show("areas") && <Card title="Areas">
-        <Collection type="area" reorder hideable fields={[{ key: "name", label: "Name", required: true }, { key: "color", label: "Ring colour", type: "color" }]} defaults={{ color: "#c9a75c" }} addLabel="Add area" />
+        <Collection type="area" reorder hideable fields={[{ key: "name", label: "Name", required: true }, { key: "color", label: "Ring colour", type: "color" }]} defaults={{ color: "#409cff" }} addLabel="Add area" />
       </Card>}
       {show("sections") && <Card title="Sections">
         <Collection type="section" reorder hideable locked={(i) => LOCKED.includes(i.key)} fields={[{ key: "name", label: "Name", required: true }]} defaults={{ custom: true, key: `c${Date.now().toString(36)}` }} addLabel="Add section" />
@@ -172,7 +172,6 @@ export function SettingsView({ part, query }: { part: string; query: URLSearchPa
         <Card title="Restore">
           <p className="muted mb-2 text-sm">Brings back built-in areas, sections, home cards, categories and questions you deleted.</p>
           <Button onClick={() => store.batch("Restore built-ins", () => templateRecords().forEach((r) => { const row = store.rows.get(r.id); if (row?.data.deleted) store.put(r.type, { deleted: false, hidden: false }, r.id); }))}>Restore deleted built-ins</Button>
-          <Button className="ml-2" disabled={!store.undoLabel} onClick={() => store.undo()}>Undo last change</Button>
         </Card>
         <Invites />
         <Card title="Account">

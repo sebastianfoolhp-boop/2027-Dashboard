@@ -10,7 +10,10 @@ self.addEventListener("install", (e) => {
     const assets = new Set([...html.matchAll(/\/_next\/static\/[^"'\\\s)]+/g)].map((m) => m[0]));
     for (const css of [...assets].filter((a) => a.endsWith(".css"))) {
       const text = await (await fetch(css)).text();
-      for (const m of text.matchAll(/url\(([^)]+)\)/g)) assets.add(new URL(m[1].replace(/["']/g, ""), location.origin + css).pathname);
+      for (const m of text.matchAll(/url\(([^)]+)\)/g)) {
+        const ref = m[1].replace(/["']/g, "");
+        if (!ref.startsWith("data:")) assets.add(new URL(ref, location.origin + css).pathname); // inline images are already in the file
+      }
     }
     await cache.addAll([...assets, "/manifest.webmanifest", "/icons/180.png", "/icons/192.png"]);
     await self.skipWaiting();

@@ -26,7 +26,7 @@ export function HabitChecks({ day }: { day: Day }) {
   return <>{list.map((h) => {
     const st = stats(h, doneDays(store, h.id), excused, day);
     return <Check key={h.id} done={isDone(store, h.id, day)} label={h.name} onClick={() => setDone(store, h.id, day, !isDone(store, h.id, day))}
-      sub={h.freq ? `${freqText(h.freq)} · streak ${count(st.streak, st.unit)} · best ${st.best} · 30 days ${st.rate}%` : "Needs a target"} />;
+      sub={h.freq ? `Streak ${st.streak} · best ${st.best} · ${st.rate}% of 30 days` : "Needs a target"} />;
   })}</>;
 }
 

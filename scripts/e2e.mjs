@@ -60,11 +60,13 @@ check(await phone.getByLabel("New priority").count() === 0, "no fourth priority 
 await shot(phone, "iphone-04-home-morning");
 
 // add photos
+await phone.waitForTimeout(6000);
+await phone.screenshot({ path: `${SHOTS}/preview-empty.png` });
 await goTo(phone, "vision");
 const photos = [];
-for (const color of ["#6b3a5e", "#c9a75c", "#3d5a73", "#7a8f6a", "#8a4b4b"]) {
-  const data = await phone.evaluate((c) => { const k = document.createElement("canvas"); k.width = 900; k.height = 700; const x = k.getContext("2d"); x.fillStyle = c; x.fillRect(0, 0, 900, 700); x.fillStyle = "#f4ead8"; x.beginPath(); x.arc(620, 240, 130, 0, 7); x.fill(); return k.toDataURL("image/png").split(",")[1]; }, color);
-  photos.push({ name: `${color.slice(1)}.png`, mimeType: "image/png", buffer: Buffer.from(data, "base64") });
+for (const [i, [from, to]] of [["#1d2b64", "#7c5cff"], ["#0f4c75", "#63e6e2"], ["#3a1c71", "#d76d9f"], ["#141e30", "#409cff"], ["#42275a", "#ec40a0"]].entries()) {
+  const data = await phone.evaluate(([a, z]) => { const k = document.createElement("canvas"); k.width = 900; k.height = 700; const x = k.getContext("2d"); const g = x.createLinearGradient(0, 0, 900, 700); g.addColorStop(0, a); g.addColorStop(1, z); x.fillStyle = g; x.fillRect(0, 0, 900, 700); return k.toDataURL("image/png").split(",")[1]; }, [from, to]);
+  photos.push({ name: `test-${i}.png`, mimeType: "image/png", buffer: Buffer.from(data, "base64") });
 }
 await phone.getByLabel("Add photos").setInputFiles(photos);
 await phone.locator("figure").nth(4).waitFor();
@@ -171,7 +173,14 @@ await mac.getByRole("button", { name: "Undo", exact: true }).first().click();
 check(await mac.getByText("Study").count() === 0 && await mac.getByText("Learn").count() >= 1, "undo the rename");
 await goTo(mac, "settings/sections");
 await add(mac, "Add section", { Name: "Recipes" });
-check(await mac.getByRole("navigation", { name: "Sections" }).getByText("Recipes").count() === 1, "a new section appears in the sidebar");
+await goTo(mac, "all");
+check(await mac.locator("a.tile", { hasText: "Recipes" }).count() === 1, "a new section appears under All");
+await mac.getByRole("button", { name: "Hide menu" }).click();
+check(await mac.getByRole("navigation", { name: "Sections" }).count() === 0, "side panel collapses");
+await mac.getByRole("button", { name: "Show menu" }).click();
+check(await mac.getByRole("navigation", { name: "Sections" }).locator("a").count() === 6, "side panel is short");
+check(await mac.getByRole("navigation", { name: "Sections" }).getByText("Undo").count() === 0, "no Undo in the side panel");
+await goTo(mac, "settings/sections");
 
 /* ---------- export and import ---------- */
 await goTo(mac, "settings");
@@ -191,6 +200,18 @@ const screens = ["home", "plan", "tasks", "calendar", "goals", goalPath, "habits
 for (const [p, label] of [[phone, "iphone"], [mac, "mac"]]) {
   for (const s of screens) { await goTo(p, s); await shot(p, `${label}-${s.replace("/", "-")}`); }
 }
+// previews at real screen size
+await goTo(phone, "home");
+await phone.evaluate(() => window.scrollTo(0, 0));
+await phone.waitForTimeout(6000);
+await phone.screenshot({ path: `${SHOTS}/preview-home.png` });
+await goTo(phone, "habits");
+await phone.getByRole("button", { name: "Edit", exact: true }).first().click();
+await phone.waitForTimeout(500);
+await phone.screenshot({ path: `${SHOTS}/preview-sheet.png` });
+await phone.getByRole("button", { name: "Cancel" }).click();
+await goTo(mac, "home");
+await mac.screenshot({ path: `${SHOTS}/preview-mac.png` });
 await goTo(phone, "home");
 for (const name of ["Home", "Plan", "Goals", "Habits", "All"]) check(await phone.getByRole("navigation", { name: "Main" }).getByText(name, { exact: true }).isVisible(), `iPhone tab ${name}`);
 const small = await phone.evaluate(() => [...document.querySelectorAll("button, a.btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 40; }).map((e) => e.textContent).slice(0, 5));
