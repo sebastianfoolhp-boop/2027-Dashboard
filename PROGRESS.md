@@ -33,7 +33,7 @@ Stages 1-11 done: 30 unit/database tests and the Chrome walk-through pass.
 Not testable here: real Safari/iPhone, a real Outlook link, a real Strava account, real Supabase.
 
 Stage 12, needs the owner:
-1. OK to create the GitHub repo sebastianfoolhp-boop/2027 (public, so friends can use the deploy button).
+1. DONE: public repo github.com/sebastianfoolhp-boop/2027 (branch main, remote origin).
 2. Owner follows SETUP.md steps 1-7 (Supabase). schema.sql can be pasted as is.
 3. Owner deploys on Vercel (SETUP.md 8-12), creates the account, imports private/my-2027.json.
 4. Verify on the live link: sign in, offline day, sync.
