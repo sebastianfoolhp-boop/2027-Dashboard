@@ -9,7 +9,7 @@ for (const size of [180, 192, 512]) {
       <stop offset="0" stop-color="#d95326"/><stop offset=".5" stop-color="#dc5527"/><stop offset=".7" stop-color="#e5622a"/>
       <stop offset=".84" stop-color="#ea7f37"/><stop offset=".93" stop-color="#ee9a49"/><stop offset="1" stop-color="#f1b461"/>
     </radialGradient></defs>
-    <rect width="512" height="512" fill="#0e1114"/>
+    <rect width="512" height="512" fill="#000000"/>
     <circle cx="256" cy="256" r="200" fill="url(#sun)"/></svg>`);
   await page.screenshot({ path: `public/icons/${size}.png` });
 }
