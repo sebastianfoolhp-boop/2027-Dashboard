@@ -76,6 +76,7 @@ function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       for (const [key, old] of [["learn", "#c9a75c"], ["earn", "#8fae8b"], ["return", "#c98a8a"], ["health", "#8aa6c9"], ["family", "#b79ad1"]]) recolor("area", `area-${key}`, "color", old);
       recolor("area", "area-learn", "color", "#409cff");
       recolor("area", "area-family", "color", "#bf7dff");
+      recolor("settings", SETTINGS_ID, "accent", "#f2702e");
       s.forgetHistory();
       if (alive) setStore(s);
       syncNow().then(extras);

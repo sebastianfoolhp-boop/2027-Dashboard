@@ -37,6 +37,6 @@ export function templateRecords(): Seed[] {
     names.forEach((name, i) => out.push({ id: `cat-${scope}-${i}`, type: "category", data: { name, scope, order: i } }));
   WEEKLY.forEach((text, i) => out.push({ id: `q-w-${i}`, type: "question", data: { text, review: "weekly", order: i } }));
   MONTHLY.forEach((text, i) => out.push({ id: `q-m-${i}`, type: "question", data: { text, review: "monthly", order: i } }));
-  out.push({ id: SETTINGS_ID, type: "settings", data: { name: "", accent: "#f2702e", background: "#0a0a12", text: "#f5f5fa", screenLimit: null, sleepTarget: null, setupDone: false } });
+  out.push({ id: SETTINGS_ID, type: "settings", data: { name: "", accent: "#ffb287", background: "#0a0a12", text: "#f5f5fa", screenLimit: null, sleepTarget: null, setupDone: false } });
   return out;
 }
