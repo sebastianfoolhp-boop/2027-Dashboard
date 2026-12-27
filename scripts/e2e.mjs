@@ -64,7 +64,7 @@ await phone.waitForTimeout(6000);
 await phone.screenshot({ path: `${SHOTS}/preview-empty.png` });
 await goTo(phone, "vision");
 const photos = [];
-for (const [i, [from, to]] of [["#1d2b64", "#7c5cff"], ["#0f4c75", "#63e6e2"], ["#3a1c71", "#d76d9f"], ["#141e30", "#409cff"], ["#42275a", "#ec40a0"]].entries()) {
+for (const [i, [from, to]] of [["#06184a", "#0a6ae0"], ["#04304f", "#1fb6f5"], ["#0a2a6e", "#3d6bff"], ["#07142e", "#0aa8ec"], ["#3a1608", "#f2702e"]].entries()) {
   const data = await phone.evaluate(([a, z]) => { const k = document.createElement("canvas"); k.width = 900; k.height = 700; const x = k.getContext("2d"); const g = x.createLinearGradient(0, 0, 900, 700); g.addColorStop(0, a); g.addColorStop(1, z); x.fillStyle = g; x.fillRect(0, 0, 900, 700); return k.toDataURL("image/png").split(",")[1]; }, [from, to]);
   photos.push({ name: `test-${i}.png`, mimeType: "image/png", buffer: Buffer.from(data, "base64") });
 }

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a12; --text: #f5f5fa; --accent: #409cff;
+  --bg: #0a0a12; --text: #f5f5fa; --accent: #f2702e;
   /* Liquid Glass: a clear tint, a lit top edge and a strong blur of what is behind */
   --glass: linear-gradient(160deg, color-mix(in srgb, var(--text) 13%, transparent), color-mix(in srgb, var(--text) 5%, transparent) 55%, color-mix(in srgb, var(--text) 8%, transparent));
   --edge: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 .5px rgb(255 255 255 / .14), 0 10px 30px rgb(0 0 0 / .22);
@@ -23,8 +23,8 @@
   body::before {
     content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
     background: radial-gradient(45vmax 40vmax at 85% 12%, color-mix(in srgb, var(--accent) 48%, transparent), transparent 70%),
-      radial-gradient(45vmax 45vmax at 8% 45%, rgb(124 92 255 / .34), transparent 70%),
-      radial-gradient(50vmax 45vmax at 75% 92%, rgb(236 64 160 / .28), transparent 70%);
+      radial-gradient(45vmax 45vmax at 8% 45%, rgb(0 104 232 / .55), transparent 70%),
+      radial-gradient(50vmax 45vmax at 75% 92%, rgb(230 95 38 / .34), transparent 70%);
   }
   body { font-size: 17px; line-height: 1.35; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
@@ -131,8 +131,8 @@
   /* shown until there are photos: the same light as the background, under glass */
   .aurora {
     display: flex; height: 11rem; margin: 6px 6px 0; align-items: flex-start; justify-content: flex-end; border-radius: 16px; padding: .75rem;
-    background: radial-gradient(60% 90% at 15% 100%, rgb(124 92 255 / .9), transparent 70%), radial-gradient(55% 90% at 85% 90%, rgb(236 64 160 / .65), transparent 70%),
-      radial-gradient(70% 100% at 65% 0%, color-mix(in srgb, var(--accent) 90%, transparent), transparent 70%), color-mix(in srgb, var(--text) 5%, transparent);
+    background: radial-gradient(60% 90% at 15% 100%, rgb(0 104 232 / .95), transparent 70%), radial-gradient(55% 90% at 85% 90%, rgb(241 180 97 / .6), transparent 70%),
+      radial-gradient(70% 100% at 65% 0%, rgb(10 168 236 / .85), transparent 70%), color-mix(in srgb, var(--text) 5%, transparent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
   }
   .glass-pill { background: rgb(0 0 0 / .25); color: #fff; font-size: .85rem; -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }

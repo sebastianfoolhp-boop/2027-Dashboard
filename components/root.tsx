@@ -70,9 +70,12 @@ function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       const fresh = new Map(templateRecords().map((r) => [r.id, r.data]));
       const recolor = (type: string, id: string, field: string, old: string) => { if (s.get(id)?.[field] === old) s.put(type, { [field]: fresh.get(id)![field] }, id); };
       recolor("settings", SETTINGS_ID, "accent", "#c9a75c");
+      if (s.get(SETTINGS_ID) && !s.get(SETTINGS_ID)!.orange) { recolor("settings", SETTINGS_ID, "accent", "#409cff"); s.put("settings", { orange: true }, SETTINGS_ID); }
       recolor("settings", SETTINGS_ID, "background", "#1f1020");
       recolor("settings", SETTINGS_ID, "text", "#f4ead8");
       for (const [key, old] of [["learn", "#c9a75c"], ["earn", "#8fae8b"], ["return", "#c98a8a"], ["health", "#8aa6c9"], ["family", "#b79ad1"]]) recolor("area", `area-${key}`, "color", old);
+      recolor("area", "area-learn", "color", "#409cff");
+      recolor("area", "area-family", "color", "#bf7dff");
       s.forgetHistory();
       if (alive) setStore(s);
       syncNow().then(extras);
