@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a12; --text: #f5f5fa; --accent: #ffb287;
-  /* filled controls are see-through orange, like tinted glass */
-  --tint: color-mix(in srgb, var(--accent) 58%, transparent);
+  --bg: #0a0a12; --text: #f5f5fa; --accent: #f2702e;
+  --fill: color-mix(in srgb, var(--accent) 80%, transparent);
   /* Liquid Glass: a clear tint, a lit top edge and a strong blur of what is behind */
   --glass: linear-gradient(160deg, color-mix(in srgb, var(--text) 13%, transparent), color-mix(in srgb, var(--text) 5%, transparent) 55%, color-mix(in srgb, var(--text) 8%, transparent));
   --edge: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 .5px rgb(255 255 255 / .14), 0 10px 30px rgb(0 0 0 / .22);
@@ -24,9 +23,9 @@
   /* soft color behind everything, so the glass has something to bend. A fixed layer, because iOS ignores fixed backgrounds */
   body::before {
     content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
-    background: radial-gradient(45vmax 40vmax at 85% 12%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    background: radial-gradient(45vmax 40vmax at 85% 12%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
       radial-gradient(45vmax 45vmax at 8% 45%, rgb(0 104 232 / .55), transparent 70%),
-      radial-gradient(50vmax 45vmax at 75% 92%, rgb(255 150 90 / .2), transparent 70%);
+      radial-gradient(50vmax 45vmax at 75% 92%, rgb(230 95 38 / .27), transparent 70%);
   }
   body { font-size: 17px; line-height: 1.35; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
@@ -42,7 +41,7 @@
     display: block; border-radius: 22px; padding: .5rem 1rem;
     background: var(--glass); box-shadow: var(--edge); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
   }
-  .card.lit { box-shadow: var(--edge), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .card.lit { box-shadow: var(--edge), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
   a.card { padding-block: .8rem; }
   .border-b.border-line:not(:last-child) { border-bottom-width: .5px; }
   .border-t.border-line { border-top-width: .5px; }
@@ -51,15 +50,15 @@
   .btn {
     display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .4rem; cursor: pointer;
     border-radius: 999px; padding: .4rem 1.1rem; font-weight: 600;
-    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transition: opacity .15s, transform .15s;
+    background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transition: opacity .15s, transform .15s;
   }
   .btn:active { opacity: .7; transform: scale(.96); }
   .btn:disabled { opacity: .35; cursor: default; }
-  .btn-gold { background: var(--tint); color: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 .5px rgb(255 255 255 / .2); }
+  .btn-gold { background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 85%, #fff), var(--fill)); color: var(--bg); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
   .btn-quiet { background: transparent; box-shadow: none; font-weight: 400; padding-inline: .5rem; }
   .btn-danger { background: color-mix(in srgb, var(--text) 9%, transparent); color: #ff6961; }
   .add-row { justify-content: flex-start; padding-inline: 0; }
-  .add-row::before { content: "+" / ""; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-right: .35rem; border-radius: 999px; background: var(--tint); color: var(--text); font-weight: 700; line-height: 1; }
+  .add-row::before { content: "+" / ""; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-right: .35rem; border-radius: 999px; background: var(--fill); color: var(--bg); font-weight: 700; line-height: 1; }
 
   .back { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .3rem; align-self: flex-start; margin-bottom: -.75rem; color: var(--accent); }
   .navbar {
@@ -107,7 +106,7 @@
   summary.btn::-webkit-details-marker { display: none; }
 
   .chip { min-height: 2.75rem; min-width: 3rem; border-radius: 999px; padding: 0 .9rem; background: color-mix(in srgb, var(--text) 10%, transparent); }
-  .chip-on { background: var(--tint); color: var(--text); font-weight: 600; }
+  .chip-on { background: var(--fill); color: var(--bg); font-weight: 600; }
 
   .segmented { display: flex; gap: 2px; border-radius: 999px; padding: 2px; background: color-mix(in srgb, var(--text) 10%, transparent); }
   .segmented button { flex: 1; min-height: 2.5rem; border-radius: 999px; padding: 0 .75rem; font-size: .9rem; font-weight: 500; transition: background .2s; }
@@ -115,7 +114,7 @@
 
   .tick { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; flex: none; border-radius: 999px; border: 2px solid color-mix(in srgb, var(--text) 40%, transparent); transition: background .25s, border-color .25s; }
   .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease .08s; }
-  .tick.on { background: var(--tint); border-color: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--text); animation: pop .35s ease; }
+  .tick.on { background: var(--fill); border-color: var(--fill); color: var(--bg); animation: pop .35s ease; }
   .tick.on path { stroke-dashoffset: 0; }
   @keyframes pop { 40% { transform: scale(1.18); } }
   .ring-arc { transition: stroke-dashoffset .8s cubic-bezier(.3, .8, .3, 1); }
@@ -123,7 +122,7 @@
 
   .month { display: grid; grid-template-columns: repeat(7, minmax(0, 2.75rem)); gap: .3rem; }
   .cell { aspect-ratio: 1; border-radius: 999px; font-size: .8rem; background: color-mix(in srgb, var(--text) 9%, transparent); transition: background .2s, transform .12s; }
-  .cell.on { background: var(--tint); color: var(--text); font-weight: 700; }
+  .cell.on { background: var(--fill); color: var(--bg); font-weight: 700; }
   .cell.now { outline: 2px solid var(--text); outline-offset: -2px; }
   .cell.skip { border: 1px dashed var(--accent); }
   .cell:disabled { opacity: .3; }
@@ -172,7 +171,7 @@
     }
     .sidebar a, .sidebar button { display: flex; min-height: 2.1rem; flex: none; align-items: center; border-radius: 999px; font-size: .9rem; padding: 0 .75rem; text-align: left; }
     .sidebar a:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-    .sidebar a[aria-current] { background: var(--tint); color: var(--text); font-weight: 600; }
+    .sidebar a[aria-current] { background: var(--fill); color: var(--bg); font-weight: 600; }
     .show-menu { display: inline-flex; position: fixed; z-index: 25; top: .75rem; left: .75rem; min-height: 2.25rem; align-items: center; border-radius: 8px; padding: 0 .75rem; font-size: .85rem; color: var(--accent); background: color-mix(in srgb, var(--text) 10%, var(--bg)); }
     .main.wide { margin-left: 0; padding-top: 3.5rem; }
     .main.wide ~ .navbar { left: 0; }

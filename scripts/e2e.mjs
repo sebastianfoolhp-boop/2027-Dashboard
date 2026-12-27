@@ -11,7 +11,7 @@ const problems = [];
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) problems.push(what); };
 
 const browser = await chromium.launch({ channel: "chrome" });
-const iphone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 14"].userAgent, timezoneId: "America/Chicago" };
+const iphone = { reducedMotion: "reduce", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 14"].userAgent, timezoneId: "America/Chicago" };
 const phoneCtx = await browser.newContext(iphone);
 const phone = await phoneCtx.newPage();
 const watch = (p, name) => {
@@ -119,7 +119,7 @@ await synced(phone);
 check(true, "syncs when back online");
 
 /* ---------- Mac, second device ---------- */
-const macCtx = await browser.newContext({ viewport: { width: 1360, height: 860 }, timezoneId: "America/Chicago" });
+const macCtx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1360, height: 860 }, timezoneId: "America/Chicago" });
 const mac = await macCtx.newPage();
 watch(mac, "Mac");
 await clockAt(mac, "2027-01-04T21:30:00-06:00");
