@@ -21,7 +21,7 @@ Never copy a key marked **secret** or **service_role**. The app does not need it
 8. Make one long random password, at least 40 letters and numbers. Your password manager can do this. Paste it into your note. This is your `APP_SECRET`.
 9. Click this button:
 
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027&project-name=2027&repository-name=2027&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,APP_SECRET&envDescription=Your%20Supabase%20project%20URL%2C%20publishable%20key%2C%20and%20a%20long%20random%20password&envLink=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027%2Fblob%2Fmain%2FSETUP.md)
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027-Dashboard&project-name=2027&repository-name=2027&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,APP_SECRET&envDescription=Your%20Supabase%20project%20URL%2C%20publishable%20key%2C%20and%20a%20long%20random%20password&envLink=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027-Dashboard%2Fblob%2Fmain%2FSETUP.md)
 
 10. Sign up with GitHub and pick the **Hobby** (free) plan.
 11. Click **Create** to make your copy. Then fill in the three boxes:

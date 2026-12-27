@@ -2,7 +2,7 @@
 
 Be productive, not busy. A personal life dashboard for iPhone and Mac: daily top 3, habits, goals, weekly review and more, in under 15 minutes a day. Works offline, syncs between devices, and every part of it can be renamed, reordered or removed inside the app.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027&project-name=2027&repository-name=2027&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,APP_SECRET&envDescription=Your%20Supabase%20project%20URL%2C%20publishable%20key%2C%20and%20a%20long%20random%20password&envLink=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027%2Fblob%2Fmain%2FSETUP.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027-Dashboard&project-name=2027&repository-name=2027&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,APP_SECRET&envDescription=Your%20Supabase%20project%20URL%2C%20publishable%20key%2C%20and%20a%20long%20random%20password&envLink=https%3A%2F%2Fgithub.com%2Fsebastianfoolhp-boop%2F2027-Dashboard%2Fblob%2Fmain%2FSETUP.md)
 
 **Start here:** [SETUP.md](SETUP.md), a click-by-click guide. No coding.
 
